@@ -1,0 +1,32 @@
+:root {
+  --surface-0: #121212;
+  --surface-1: #191919;   /* chart surface (palette validated against it) */
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #2c2c2c;
+  --low: rgba(242, 166, 0, 0.08);
+}
+body { background: var(--surface-0); color: var(--text-primary); }
+.app-nav { background: var(--surface-1); }
+.card { background: var(--surface-1); border-color: #2a2a2a; }
+.card-header { background: transparent; border-bottom-color: #2a2a2a; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; }
+.chart-card .card-body { min-height: 340px; padding: .5rem; }
+.chart-card .plot { height: 340px; }
+.chart-card table { font-size: .8rem; }
+.table-toggle { font-size: .75rem; }
+.kpi { background: var(--surface-1); border: 1px solid #2a2a2a; border-radius: .5rem; padding: .75rem 1rem; height: 100%; }
+.kpi .label { color: var(--text-secondary); font-size: .8rem; }
+.kpi .value { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .sub { color: var(--text-secondary); font-size: .75rem; }
+
+/* Hebrew + English: every cell picks its own direction */
+.tabulator .tabulator-cell, .ai-list li, [dir="auto"] { unicode-bidi: plaintext; }
+.tabulator { font-size: .85rem; border-radius: .4rem; }
+.tabulator-row.low-conf { background: var(--low) !important; box-shadow: inset 3px 0 0 #d28e05; }
+.low-swatch { display: inline-block; width: .9em; height: .9em; background: rgba(242,166,0,.35);
+  border-radius: 2px; vertical-align: middle; }
+.badge-src { font-size: .7rem; font-weight: 500; }
+.ai-list { max-height: 40vh; overflow-y: auto; display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; padding: 0; }
+.ai-list li { background: #262626; border: 1px solid #333; border-radius: .3rem; padding: .05rem .45rem; }
+#catDropdown .form-check { white-space: nowrap; }

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SplitwiseAnalytics</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.0/dist/css/tabulator_midnight.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar border-bottom px-3 py-2 sticky-top app-nav">
+  <span class="navbar-brand fw-semibold"><i class="bi bi-pie-chart-fill text-primary"></i> SplitwiseAnalytics</span>
+  <span class="text-secondary small me-auto" id="sourceName"></span>
+  <div class="d-flex gap-2 flex-wrap">
+    <label class="btn btn-sm btn-outline-light mb-0" title="Upload a Splitwise export or a SplitwiseAnalytics file">
+      <i class="bi bi-upload"></i> Upload CSV
+      <input type="file" id="fileInput" accept=".csv" hidden>
+    </label>
+    <button class="btn btn-sm btn-outline-light" id="btnSample"><i class="bi bi-database"></i> Sample data</button>
+    <button class="btn btn-sm btn-primary" id="btnAi"><i class="bi bi-stars"></i> AI categorize</button>
+    <a class="btn btn-sm btn-success" id="btnDownload" href="/api/download"><i class="bi bi-download"></i> Download</a>
+  </div>
+</nav>
+
+<div id="aiProgress" class="px-3 pt-2 d-none">
+  <div class="d-flex align-items-center gap-2 small">
+    <span class="spinner-border spinner-border-sm"></span>
+    <span id="aiProgressText">Categorizing…</span>
+  </div>
+  <div class="progress mt-1" style="height:4px"><div class="progress-bar" id="aiProgressBar"></div></div>
+</div>
+<div id="alerts" class="px-3 pt-2"></div>
+
+<main class="container-fluid px-3 py-3">
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDash">Dashboard</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabReview">
+      Review categories <span class="badge text-bg-warning ms-1" id="lowBadge"></span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRows">Transactions</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCats">Categories</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- ============================================================ DASHBOARD -->
+    <section class="tab-pane fade show active" id="tabDash">
+      <div class="filters d-flex flex-wrap gap-3 align-items-end mb-3">
+        <div><label class="form-label small text-secondary mb-1">From</label>
+          <input type="month" class="form-control form-control-sm" id="fStart"></div>
+        <div><label class="form-label small text-secondary mb-1">To</label>
+          <input type="month" class="form-control form-control-sm" id="fEnd"></div>
+        <div class="btn-group btn-group-sm" role="group" id="rangePresets">
+          <button class="btn btn-outline-secondary" data-months="3">3M</button>
+          <button class="btn btn-outline-secondary" data-months="6">6M</button>
+          <button class="btn btn-outline-secondary" data-months="12">12M</button>
+          <button class="btn btn-outline-secondary" data-months="0">All</button>
+        </div>
+        <div><label class="form-label small text-secondary mb-1">Amount</label>
+          <select class="form-select form-select-sm" id="fPerspective"></select></div>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                  data-bs-auto-close="outside" id="catDropdownBtn">All categories</button>
+          <div class="dropdown-menu p-2" id="catDropdown" style="min-width:220px"></div>
+        </div>
+        <span class="small text-secondary ms-auto">Months use the <em>affiliated month</em> field.</span>
+      </div>
+
+      <div class="row g-3 mb-3" id="kpis"></div>
+
+      <div class="row g-3">
+        <div class="col-12"><div class="card chart-card" data-chart="monthly">
+          <div class="card-header"><span>Spending by month</span></div><div class="card-body"></div></div></div>
+        <div class="col-lg-6"><div class="card chart-card" data-chart="categories">
+          <div class="card-header"><span>Spending by category</span></div><div class="card-body"></div></div></div>
+        <div class="col-lg-6"><div class="card chart-card" data-chart="sunburst">
+          <div class="card-header"><span>Category › Sub-category › Item</span></div><div class="card-body"></div></div></div>
+        <div class="col-lg-6"><div class="card chart-card" data-chart="items">
+          <div class="card-header"><span>Top items</span></div><div class="card-body"></div></div></div>
+        <div class="col-lg-6"><div class="card chart-card" data-chart="payers">
+          <div class="card-header"><span>Who paid, by month</span></div><div class="card-body"></div></div></div>
+        <div class="col-12"><div class="card chart-card" data-chart="balances">
+          <div class="card-header"><span>Balance over time (whole dataset)</span></div><div class="card-body"></div></div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ REVIEW -->
+    <section class="tab-pane fade" id="tabReview">
+      <div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" id="lowOnly">
+          <label class="form-check-label" for="lowOnly">Show only low-confidence items</label>
+        </div>
+        <input class="form-control form-control-sm" style="max-width:260px" id="reviewSearch" placeholder="Search…">
+        <span class="small text-secondary ms-auto">One line per unique description. Edits apply to every
+          matching transaction and are remembered for future files.</span>
+      </div>
+      <div id="reviewTable"></div>
+    </section>
+
+    <!-- ============================================================ TRANSACTIONS -->
+    <section class="tab-pane fade" id="tabRows">
+      <div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" id="applySame" checked>
+          <label class="form-check-label" for="applySame">Apply category edits to all rows with the same description</label>
+        </div>
+        <span class="small text-secondary ms-auto">Editable: Affiliated month, Paid by, Category, Sub-category, Item.
+          <span class="low-swatch"></span> = low confidence</span>
+      </div>
+      <div id="rowsTable"></div>
+    </section>
+
+    <!-- ============================================================ CATEGORIES -->
+    <section class="tab-pane fade" id="tabCats">
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="card"><div class="card-header">Add category</div><div class="card-body">
+            <form id="addCatForm" class="vstack gap-2">
+              <input class="form-control form-control-sm" id="newMain" placeholder="Category (e.g. Kids / ילדים)" required dir="auto">
+              <input class="form-control form-control-sm" id="newSub" placeholder="Sub-category (optional)" dir="auto">
+              <button class="btn btn-sm btn-primary">Add</button>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">Built-in categories live in
+              <code>splitwise_analytics/config.py</code>; ones added here are saved to
+              <code>output/custom_categories.json</code>. Hebrew names are fine.</p>
+          </div></div>
+        </div>
+        <div class="col-lg-8"><div id="catTable"></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- AI confirmation modal -->
+<div class="modal fade" id="aiModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-stars"></i> AI categorization</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <label class="small text-secondary" for="aiProvider">AI provider</label>
+        <select class="form-select form-select-sm w-auto" id="aiProvider"></select>
+        <span class="small text-secondary" id="aiModel"></span>
+      </div>
+      <div class="card mb-3"><div class="card-body py-2 small" id="aiKeyBox">
+        <div id="aiKeyActive" class="d-none d-flex align-items-center gap-2">
+          <i class="bi bi-key-fill text-success"></i>
+          <span id="aiKeyActiveText" class="me-auto"></span>
+          <button type="button" class="btn btn-sm btn-outline-danger py-0" id="aiForget">Forget key</button>
+        </div>
+        <div id="aiKeyInput">
+          <label class="form-label mb-1" for="aiKey"><i class="bi bi-key"></i> API key for this session</label>
+          <input type="password" class="form-control form-control-sm" id="aiKey" autocomplete="off"
+                 spellcheck="false" placeholder="Paste your API key">
+          <div class="text-secondary mt-1">Kept in the app's memory only: never saved to disk, never in the
+            downloaded file. <a id="aiKeyUrl" href="#" target="_blank" rel="noopener">Get a key</a></div>
+        </div>
+        <div class="form-check mt-2 mb-0">
+          <input class="form-check-input" type="checkbox" id="aiForgetAfter" checked>
+          <label class="form-check-label" for="aiForgetAfter">Forget the key as soon as categorization finishes</label>
+        </div>
+      </div></div>
+      <p id="aiModalText" class="mb-1"></p>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="aiIncludeConfident">
+        <label class="form-check-label small" for="aiIncludeConfident" id="aiIncludeLabel"></label>
+      </div>
+      <div class="alert alert-secondary small py-2"><i class="bi bi-shield-lock"></i>
+        Only the item names below are sent (no dates, amounts, participants or totals).
+        <span id="aiPrivacy" class="d-block mt-1"></span></div>
+      <ul class="small ai-list" id="aiList"></ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn btn-primary" id="aiConfirm">Send to AI</button>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://unpkg.com/tabulator-tables@6.3.0/dist/js/tabulator.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

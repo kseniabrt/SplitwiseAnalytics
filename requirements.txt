@@ -1,0 +1,12 @@
+# Runtime
+flask>=3.0
+pandas>=2.1
+anthropic>=2.20        # Claude API (AI categorization)
+google-genai>=3.12     # Gemini API (AI categorization, free tier)
+
+# Tests
+pytest>=8.0
+pytest-cov>=5.0
+
+# Front-end libraries are loaded from CDNs (no install needed):
+# Bootstrap 5.3, Bootstrap Icons, Plotly.js 2.35, Tabulator 6.3

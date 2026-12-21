@@ -21,7 +21,7 @@ context.md
 
 ## Path & Structure:
 - Data folder contains export.csv file, an output file from Splitwise app.
-- Create a shortened data file with a fixed round amount for each expense item for testing and displaying sample data app. this file should be in git for now.
+- Create a shortened data file with a fixed round amount for each expense item for testing and displaying sample data app. this file should be in git for now. (Done: sample_data/sample_export.csv, every 7th row, cost 100, regenerate with scripts/make_sample_data.py.)
 - Git ignore: add git ignore for data folder content, as well as cache files. tell me if there any more files should be ignored from git.
 - requirements.txt file should specify the dependencies and the packages required for the app.
 - Output folder should be created and git ignored for app deliverables. 
@@ -47,12 +47,13 @@ An application for visually display, group and analyse collaborative spendings, 
 - User can modify categories. 
 - User modifications should be adjusted and seen in the visual graph displays. 
 - Supports english and hebrew items and categories. 
+- Must recognize well-known Israeli businesses even when shortened or misspelled (e.g. ניצת = ניצת הדובדבן, קוק&בייק = Cook & Bake, חצי יינן = חצי חינם, שייק = Shake, טרנזיט = Transit). Offline: keyword list + fuzzy typo matching (flagged low confidence). AI: prompt tuned for Israeli businesses, typos and transliterations.
 - Initial supported groups: Groceries, Home/Rent, Home/Bills, Home/Other, Car/Maintenance, Car/fuel, Restaurants, Vacations, Home/Streaming, Home/Internet, Home/Music (should be in a config file in the code)
 
 5. User might download the modified dataset for future use in the app or outside it. 
 
 
-## data context:
+## Data context:
 
 input data fields (whithout the app modifications): Date,Description,Category,Cost,Currency,YB,KB
 
@@ -61,8 +62,33 @@ input data fields (whithout the app modifications): Date,Description,Category,Co
 - 'YB' and 'KB' are examples of participants in the collaborative expenses share in the Splitwise source app. The values indicates who paid the cost and who owes whom. 
 
 ## Data preparation:
-Suggest/add preparation steps here. 
+- Skip blank lines and the trailing 'Total balance' row; parse dates and numbers; BOM tolerated.
+- Participants = all columns after 'Currency' (any number of participants is supported).
+- Participant value = net (paid share - owed share); positive means that person paid. 'PaidBy' = largest positive net, else 'Unknown' (e.g. 0/0 rows).
+- Splitwise 'Payment' rows (settle-ups) are flagged 'IsPayment' and excluded from spending (kept in balances).
+- 'AffiliatedMonth' (YYYY-MM) defaults to the expense month and is user-editable; all monthly analyses use it.
+- Categorization per unique description: user memory -> cached AI answers -> keyword rules -> (on demand) Claude AI.
+- Re-uploading a SplitwiseAnalytics file keeps all added fields.
 
 ## Analysis plots:
-Suggest/add plots, and/or add short requirements here. 
+- Filters for all plots: affiliated-month range (+3M/6M/12M/All presets), categories, amount perspective (total shared cost, or a participant's share).
+- KPI tiles: total spending, monthly average, number of expenses (+ low-confidence count), current balance.
+- Spending by month: stacked bars by category.
+- Spending by category: horizontal bars with share %.
+- Category > Sub-category > Item: sunburst (drill-down).
+- Top items (sub-sub category): horizontal bars.
+- Who paid, by month: grouped bars per participant.
+- Balance over time per participant (whole dataset); final value equals the Splitwise total balance.
+- Every chart has a table view toggle.
 
+## Decisions log
+- 2026-12-21: AI provider = Claude (Anthropic API, model claude-opus-5-5, configurable via SPLITWISE_AI_MODEL); offline keyword rules as fallback so the app works without AI.
+- 2026-12-21: Privacy = only deduplicated description strings are sent, in batches of ~50; the user sees and confirms the exact list before sending.
+- 2026-12-21: Actual date affiliation granularity = month (YYYY-MM).
+- 2026-12-21: User corrections (and AI answers) are remembered across sessions in output/category_memory.json; user decisions are never overwritten or re-sent to AI. Custom categories in output/custom_categories.json.
+- 2026-12-21: UI = Flask + Bootstrap 5 dark + Plotly.js + Tabulator (editable tables). Sample data in sample_data/ (tracked; data/ is git-ignored).
+- 2026-12-21: Suggested categories added beyond the initial list (pending your approval): Car/Parking, Health/Pharmacy, Health/Medical, Shopping/Clothing, Shopping/Sports, Shopping/Online, Transport/Public Transport, Transport/Taxi, Gifts, Leisure, Other.
+- 2026-12-21: Added known Israeli businesses to the keyword rules, fuzzy typo matching (min similarity 0.75, keywords of 6+ letters, low confidence), and an Israel-specific AI prompt. Gemini as an alternative/extra provider: under discussion.
+- 2026-12-21: Added Google Gemini (free tier, google-genai SDK, model gemini-helium, key GEMINI_API_KEY) as a second AI provider selectable in the AI dialog. Same prompt, JSON schema and names-only privacy rule; 429 retries with backoff. Note: free-tier content may be used by Google to improve its products (shown in the dialog).
+- 2026-12-21: AI keys are entered per session in the AI dialog (Option B): kept in memory only, never written to disk/.env/CSV or returned to the browser; forgotten after the run (default on), on 'Forget key', after 30 idle minutes, or when the app stops. .env keys remain an optional, discouraged alternative.
+- 2026-12-21: By default only low-confidence items (unknown + fuzzy typo matches) are sent to the AI; items the keyword rules matched confidently are sent only if the user ticks the opt-in in the AI dialog. On the real export: 355 instead of 595 names.

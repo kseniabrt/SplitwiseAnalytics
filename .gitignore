@@ -1,2 +1,28 @@
 # Data folders (input data and generated reports/plots)
 **/data/
+# App deliverables: downloads, category memory, custom categories
+output/
+
+# Python caches / build
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
