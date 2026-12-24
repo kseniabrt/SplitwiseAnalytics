@@ -105,3 +105,15 @@ yes please, thank you
 ## claude_0011_2026.12.24.11.35.00
 Replaced the real data examples in README.md (Data structure section) and the data_loader.py docstring with made-up ones: participants Alice/Bob, items Supermarket/Fuel, total balance -50.00/50.00 (consistent with the example rows). README participant examples now use Alice/Bob too. Re-scanned tracked files: the real balance and first row no longer appear.
 
+## prompt_0012_2026.12.24.11.45.00
+do we still need the ".env.example" file? is it used? or redundant?
+
+## claude_0012_2026.12.24.11.50.00
+Not used by the app: app.py only reads `.env` (if it exists); `.env.example` is just a template, referenced once in the README. Since keys are now entered per session and the README settings table lists every variable, it is redundant. Recommended deleting it (and the README mention) but keeping the optional `.env` support for settings (model, provider, timeout, port). Asked before changing.
+
+## prompt_0013_2026.12.24.11.55.00
+yes lets remove the redundant
+
+## claude_0013_2026.12.24.12.00.00
+Deleted `.env.example`. README: removed its mention; the settings section now says settings can be environment variables or `NAME=value` lines in an optional, git-ignored `.env` file. The app's optional `.env` support is unchanged.
+

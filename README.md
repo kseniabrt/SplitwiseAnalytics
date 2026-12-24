@@ -13,7 +13,8 @@ Open http://127.0.0.1:5000. The app starts with the bundled sample data
 (`sample_data/sample_export.csv`). Use **Upload CSV** to load your own Splitwise export
 (e.g. a file from `data/`) or a file previously downloaded from SplitwiseAnalytics.
 
-Optional settings (environment variables):
+Optional settings: set them as environment variables, or put `NAME=value` lines in a `.env` file in
+the project folder (git-ignored, read at startup):
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -60,7 +61,7 @@ waits and retries when it hits them, and keeps finished batches if it has to sto
 tier **Google may use the item names you send to improve its products** (the paid tier doesn't).
 
 **Alternatives** (not needed with session keys): a key in a git-ignored `.env` file
-(`ANTHROPIC_API_KEY=` / `GEMINI_API_KEY=`, see `.env.example`), or `ant auth login` for Claude.
+(`ANTHROPIC_API_KEY=...` / `GEMINI_API_KEY=...`), or `ant auth login` for Claude.
 These are saved on your computer, so session keys are the safer choice.
 
 **Privacy:** before anything is sent, the dialog lists the exact item names that will be sent.
