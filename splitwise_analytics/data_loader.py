@@ -75,10 +75,21 @@ def infer_payer(row: pd.Series, participants: list[str]) -> str:
     return best
 
 
+def _summary_totals(summary: pd.DataFrame, participants: list[str]) -> dict[str, float] | None:
+    """Per-participant values of the file's last summary row (the Splitwise footer), if any."""
+    for _, row in summary.iloc[::-1].iterrows():
+        values = pd.to_numeric(row[participants], errors="coerce")
+        if values.notna().all():
+            return {p: round(float(values[p]), 2) for p in participants}
+    return None
+
+
 def load_dataframe(source: str | Path | IO | bytes) -> pd.DataFrame:
     """Load and normalize a Splitwise / SplitwiseAnalytics CSV.
 
-    * drops blank rows and the trailing 'Total balance' row
+    * drops blank rows and summary rows (the 'Total balance' footer, or any row
+      without a cost). Totals are always computed from the expense rows; a footer's
+      values are kept only in ``df.attrs["file_totals"]`` for a cross-check.
     * parses dates and numbers
     * adds (or keeps, if already present) the SplitwiseAnalytics columns
     """
@@ -91,8 +102,9 @@ def load_dataframe(source: str | Path | IO | bytes) -> pd.DataFrame:
         raise DataFormatError("No participant columns found after 'Currency'.")
 
     df = df[df["Description"].str.strip() != ""]
-    df = df[df["Description"].str.strip().str.lower() != "total balance"]
-    df = df[df["Cost"].str.strip() != ""].copy()
+    is_summary = (df["Description"].str.strip().str.lower() == "total balance") | (df["Cost"].str.strip() == "")
+    file_totals = _summary_totals(df[is_summary], participants)
+    df = df[~is_summary].copy()
 
     df["Date"] = pd.to_datetime(df["Date"].str.strip(), errors="coerce")
     bad_dates = df["Date"].isna().sum()
@@ -123,7 +135,10 @@ def load_dataframe(source: str | Path | IO | bytes) -> pd.DataFrame:
     df = df.sort_values("Date", kind="stable").reset_index(drop=True)
     df.insert(0, "RowId", range(len(df)))
     df.attrs["participants"] = participants
-    return df[["RowId", *BASE_COLUMNS, *participants, *ADDED_COLUMNS]]
+    df.attrs["file_totals"] = file_totals
+    out = df[["RowId", *BASE_COLUMNS, *participants, *ADDED_COLUMNS]]
+    out.attrs.update(df.attrs)
+    return out
 
 
 def to_export_csv(df: pd.DataFrame) -> bytes:

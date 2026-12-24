@@ -103,3 +103,22 @@ def test_dashboard_shape_and_empty_filter(df):
     empty = analytics.dashboard(df, P, start="2030-01")
     assert empty["summary"] == {"total": 0, "count": 0, "months": 0, "monthly_avg": 0, "low_confidence": 0}
     assert empty["monthly"]["months"] == []
+
+
+def test_totals_check_statuses(df):
+    computed = {"YB": 1950.0, "KB": -1950.0}
+    ok = analytics.totals_check(df, P, {"YB": 1950.0, "KB": -1950.0})
+    assert ok["status"] == "match" and ok["computed"] == computed
+    bad = analytics.totals_check(df, P, {"YB": 2000.0, "KB": -2000.0})
+    assert bad["status"] == "mismatch" and bad["difference"] == {"YB": -50.0, "KB": 50.0}
+    none = analytics.totals_check(df, P, None)
+    assert none["status"] == "no_file_total" and none["computed"] == computed
+
+
+def test_wrong_footer_does_not_change_computed_totals(csv_bytes):
+    from splitwise_analytics.data_loader import load_dataframe
+    wrong = csv_bytes.replace(b"1950.00,-1950.00", b"9999.00,-9999.00")
+    d = load_dataframe(wrong)
+    out = analytics.dashboard(d, P, file_totals=d.attrs["file_totals"])
+    assert out["balances"]["final"] == {"YB": 1950.0, "KB": -1950.0}
+    assert out["totals_check"]["status"] == "mismatch"

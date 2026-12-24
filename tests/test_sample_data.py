@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 from splitwise_analytics import analytics, config
-from splitwise_analytics.data_loader import load_dataframe, read_csv
+from splitwise_analytics.data_loader import load_dataframe
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from make_sample_data import make_sample  # noqa: E402
@@ -15,13 +15,15 @@ def test_bundled_sample_loads_with_round_amounts():
     assert (df[df.attrs["participants"]].sum(axis=1).abs() < 0.01).all()
 
 
-def test_bundled_sample_footer_matches_balances():
-    raw = read_csv(config.SAMPLE_DATA_FILE)
-    footer = raw[raw["Description"] == "Total balance"].iloc[0]
-    df = load_dataframe(config.SAMPLE_DATA_FILE)
-    final = analytics.balances(df, df.attrs["participants"])["final"]
-    for p, v in final.items():
-        assert float(footer[p]) == v
+def test_bundled_sample_totals_do_not_depend_on_footer():
+    """Balances come from the expense rows; removing the footer changes nothing."""
+    text = config.SAMPLE_DATA_FILE.read_text(encoding="utf-8")
+    without_footer = "\n".join(l for l in text.splitlines() if "Total balance" not in l)
+    a = load_dataframe(config.SAMPLE_DATA_FILE)
+    b = load_dataframe(without_footer.encode("utf-8"))
+    P = a.attrs["participants"]
+    assert analytics.balances(a, P)["final"] == analytics.balances(b, P)["final"]
+    assert b.attrs["file_totals"] is None
 
 
 def test_make_sample(tmp_path, csv_bytes):

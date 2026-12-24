@@ -104,3 +104,26 @@ def test_read_csv_accepts_path(tmp_path, csv_bytes):
     p = tmp_path / "x.csv"
     p.write_bytes(csv_bytes)
     assert "Description" in read_csv(p).columns
+
+
+def test_footer_values_kept_only_for_checking(csv_bytes):
+    df = load_dataframe(csv_bytes)
+    assert df.attrs["file_totals"] == {"YB": 1950.0, "KB": -1950.0}
+    assert len(df) == 8                                   # footer is not an expense row
+
+
+def test_no_footer():
+    csv = "Date,Description,Category,Cost,Currency,A,B\n2024-01-01,x,General,10,ILS,5,-5\n"
+    assert load_dataframe(csv.encode()).attrs["file_totals"] is None
+
+
+def test_footer_detected_by_missing_cost_whatever_its_text():
+    csv = ("Date,Description,Category,Cost,Currency,A,B\n2024-01-01,x,General,10,ILS,5,-5\n\n"
+           "2024-01-02,יתרה כוללת, , ,ILS,7.00,-7.00\n")
+    df = load_dataframe(csv.encode())
+    assert len(df) == 1 and df.attrs["file_totals"] == {"A": 7.0, "B": -7.0}
+
+
+def test_footer_attrs_survive_export_roundtrip(csv_bytes):
+    again = load_dataframe(to_export_csv(load_dataframe(csv_bytes)))
+    assert again.attrs["file_totals"] is None           # our export has no footer; totals are computed

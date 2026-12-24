@@ -79,6 +79,7 @@ class AppState:
         self.df: pd.DataFrame | None = None
         self.participants: list[str] = []
         self.source_name = ""
+        self.file_totals: dict | None = None  # the file's own total row - for a cross-check only
         self.ai_job = {"running": False, "done": 0, "total": 0, "error": None, "finished_at": None,
                        "provider": None}
 
@@ -89,6 +90,7 @@ class AppState:
         categorizer.apply_categories(df, self.memory)
         with self.lock:
             self.df, self.participants, self.source_name = df, participants, name
+            self.file_totals = df.attrs.get("file_totals")
 
     def load_sample(self) -> None:
         self.load(self.sample_file, self.sample_file.name)
@@ -288,7 +290,8 @@ def create_app(output_dir: Path | None = None, sample_file: Path | None = None,
             df = state.df.copy()
         return jsonify(analytics.dashboard(df, state.participants, request.args.get("start"),
                                            request.args.get("end"), cats,
-                                           request.args.get("perspective", analytics.TOTAL)))
+                                           request.args.get("perspective", analytics.TOTAL),
+                                           state.file_totals))
 
     @app.get("/api/ai/preview")
     def ai_preview():

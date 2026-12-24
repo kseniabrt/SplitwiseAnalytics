@@ -108,6 +108,19 @@ def balances(df: pd.DataFrame, participants: list[str]) -> dict:
             "final": {p: round(final[p], 2) for p in participants}}
 
 
+def totals_check(df: pd.DataFrame, participants: list[str], file_totals: dict | None) -> dict:
+    """Compare the balances computed from the rows with the file's own total row (if any).
+
+    The app always uses the computed values; the file's row is only informational.
+    """
+    computed = {p: round(float(df[p].sum()), 2) for p in participants}
+    if not file_totals:
+        return {"status": "no_file_total", "computed": computed, "file": None, "difference": None}
+    diff = {p: round(computed[p] - float(file_totals.get(p, 0)), 2) for p in participants}
+    status = "match" if all(abs(v) < 0.01 for v in diff.values()) else "mismatch"
+    return {"status": status, "computed": computed, "file": file_totals, "difference": diff}
+
+
 def summary(exp: pd.DataFrame) -> dict:
     months = exp["AffiliatedMonth"].nunique()
     total = exp["Amount"].sum()
@@ -117,7 +130,8 @@ def summary(exp: pd.DataFrame) -> dict:
 
 
 def dashboard(df: pd.DataFrame, participants: list[str], start: str | None = None, end: str | None = None,
-              categories: list[str] | None = None, perspective: str = TOTAL) -> dict:
+              categories: list[str] | None = None, perspective: str = TOTAL,
+              file_totals: dict | None = None) -> dict:
     exp = with_amount(filter_df(df, start, end, categories), participants, perspective)
     return {
         "summary": summary(exp),
@@ -127,5 +141,6 @@ def dashboard(df: pd.DataFrame, participants: list[str], start: str | None = Non
         "top_items": top_items(exp),
         "payers": monthly_by_payer(exp),
         "balances": balances(df, participants),
+        "totals_check": totals_check(df, participants, file_totals),
         "currencies": sorted(df["Currency"].unique().tolist()),
     }

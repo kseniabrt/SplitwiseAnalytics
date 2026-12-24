@@ -7,6 +7,7 @@ App should be able to be ran by running 'python app.py' from SplitwiseAnalytics 
 
 ## UI
 UI should be nice, dark mode, can use bootstrap for instance. It will be refined during versions to be user freindly and convinent.  
+- Messages at the top of the page stay at least 15 seconds (paused while hovered) and can be closed with ×.
 
 ## README.md requirements
 readme.md should contain:
@@ -62,7 +63,8 @@ input data fields (whithout the app modifications): Date,Description,Category,Co
 - 'YB' and 'KB' are examples of participants in the collaborative expenses share in the Splitwise source app. The values indicates who paid the cost and who owes whom. 
 
 ## Data preparation:
-- Skip blank lines and the trailing 'Total balance' row; parse dates and numbers; BOM tolerated.
+- Skip blank lines and summary rows ('Total balance' or any row without a cost); parse dates and numbers; BOM tolerated.
+- All totals and balances are computed by the app from the expense rows. The file's 'Total balance' row is never relied on; if present it is only cross-checked (match / mismatch warning / no footer).
 - Participants = all columns after 'Currency' (any number of participants is supported).
 - Participant value = net (paid share - owed share); positive means that person paid. 'PaidBy' = largest positive net, else 'Unknown' (e.g. 0/0 rows).
 - Splitwise 'Payment' rows (settle-ups) are flagged 'IsPayment' and excluded from spending (kept in balances).
@@ -92,3 +94,4 @@ input data fields (whithout the app modifications): Date,Description,Category,Co
 - 2026-12-21: Added Google Gemini (free tier, google-genai SDK, model gemini-helium, key GEMINI_API_KEY) as a second AI provider selectable in the AI dialog. Same prompt, JSON schema and names-only privacy rule; 429 retries with backoff. Note: free-tier content may be used by Google to improve its products (shown in the dialog).
 - 2026-12-21: AI keys are entered per session in the AI dialog (Option B): kept in memory only, never written to disk/.env/CSV or returned to the browser; forgotten after the run (default on), on 'Forget key', after 30 idle minutes, or when the app stops. .env keys remain an optional, discouraged alternative.
 - 2026-12-21: By default only low-confidence items (unknown + fuzzy typo matches) are sent to the AI; items the keyword rules matched confidently are sent only if the user ticks the opt-in in the AI dialog. On the real export: 355 instead of 595 names.
+- 2026-12-24: Totals are computed only from expense rows; the file's total row (if any) is a cross-check shown on the balance tile, with a warning when it differs.

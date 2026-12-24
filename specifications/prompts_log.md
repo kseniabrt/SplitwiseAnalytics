@@ -72,3 +72,24 @@ yes, by default we can send only the low-confidence items
 ## claude_0007_2026.12.21.20.55.00
 AI categorization now sends only low-confidence items by default (unknown names + fuzzy typo matches). New opt-in checkbox in the AI dialog: "Also send the N items the keyword rules already matched confidently" (off each time the dialog opens). On the real export this sends 355 instead of 595 names. README, tests.md, requirements.md updated; 116 tests pass; dialog checked in headless Chrome.
 
+## prompt_0008_2026.12.24.10.00.00
+Great. we need a refinment to the app:
+the totals should be calculated in the app, and not rely on the data or sample_data to have the correct total row
+
+also, without implementing, i want to understand if any category and item names are stored in the app besides those in output/category_memory.json and output/custom_categories? please explain
+
+## claude_0008_2026.12.24.10.30.00
+Totals: the app already computed balances from the rows; made it explicit and robust. Summary rows are detected by the "Total balance" text OR a missing cost (any language) and dropped. The footer's values are kept only for a cross-check: the balance tile shows "matches the file's total row", "computed from the rows" (no footer) or a warning when it differs (the computed value is always used). The sample-data test no longer relies on the footer. 123 tests pass; the real export and the sample both match.
+Explanation (no changes): besides output/category_memory.json and output/custom_categories.json, category/item names also live in:
+- Code (git): config.py (default taxonomy, keyword rules with business names and canonical item names), the AI prompt examples in categorizer.py (sent with every AI request), tests, specifications docs.
+- output/*_analytics_*.csv downloads (full dataset with category columns) + the browser's Downloads copy.
+- sample_data/sample_export.csv: raw descriptions only, no categories (git).
+- Runtime memory only: the loaded dataset in the server and the browser tables; the server console log shows category names in dashboard URLs. localStorage holds only the chosen AI provider.
+- __pycache__ copies of config.py (git-ignored). Item names sent to Claude/Gemini are kept per the provider's policy.
+
+## prompt_0009_2026.12.24.11.00.00
+UX refinement: please also make the messages that appear in the top of the web page not dissapear so fast, let it at least 15 seconds
+
+## claude_0009_2026.12.24.11.05.00
+Top-of-page messages now stay 15 seconds (was 8), set by MESSAGE_SECONDS in static/app.js. The countdown pauses while the mouse is over a message and restarts in full when the mouse leaves; the × closes it immediately.
+

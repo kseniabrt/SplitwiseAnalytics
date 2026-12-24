@@ -208,3 +208,12 @@ def test_ai_include_confident_sends_rule_matches_too(client, fake_ask):
     client.post("/api/ai/start", json={"provider": "gemini", "include_confident": True})
     wait_for_ai(client)
     assert sorted(d for call in fake_ask.calls for d in call) == sorted(every)
+
+
+def test_dashboard_reports_totals_check(client, csv_bytes):
+    assert client.get("/api/dashboard").get_json()["totals_check"]["status"] == "match"
+    wrong = csv_bytes.replace(b"1950.00,-1950.00", b"10.00,-10.00")
+    client.post("/api/upload", data={"file": (io.BytesIO(wrong), "w.csv")}, content_type="multipart/form-data")
+    d = client.get("/api/dashboard").get_json()
+    assert d["totals_check"]["status"] == "mismatch"
+    assert d["balances"]["final"] == {"YB": 1950.0, "KB": -1950.0}   # computed, not the file's row

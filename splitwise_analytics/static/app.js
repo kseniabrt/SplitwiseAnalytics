@@ -31,12 +31,17 @@ async function api(url, opts = {}) {
 const postJson = (url, data) =>
   api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
+const MESSAGE_SECONDS = 15;  // how long top-of-page messages stay (paused while hovered)
 function notify(msg, kind = "danger") {
-  const a = el("div", { class: `alert alert-${kind} alert-dismissible py-2 small mb-2` }, msg);
-  const b = el("button", { type: "button", class: "btn-close", "data-bs-dismiss": "alert" });
+  const a = el("div", { class: `alert alert-${kind} alert-dismissible py-2 small mb-2`, role: "alert" }, msg);
+  const b = el("button", { type: "button", class: "btn-close", "data-bs-dismiss": "alert", "aria-label": "Close" });
   a.appendChild(b);
   $("#alerts").appendChild(a);
-  setTimeout(() => a.remove(), 8000);
+  let timer;
+  const start = () => { timer = setTimeout(() => a.remove(), MESSAGE_SECONDS * 1000); };
+  a.addEventListener("mouseenter", () => clearTimeout(timer));  // reading it: don't hide
+  a.addEventListener("mouseleave", start);                      // full time again after leaving
+  start();
 }
 
 // Colour follows the entity: assigned from whole-dataset totals, so filters never repaint.
@@ -59,7 +64,7 @@ const participantColor = (p) => {
 // ------------------------------------------------------------------ data loading
 async function loadData() {
   const d = await api("/api/data");
-  Object.assign(state, { rows: d.rows, participants: d.participants, taxonomy: d.taxonomy });
+  Object.assign(state, { rows: d.rows, participants: d.participants, taxonomy: d.taxonomy, mismatchNotified: false });
   state.currency = d.rows[0]?.Currency || "ILS";
   $("#sourceName").textContent = `${d.source} · ${d.rows.length} rows`;
   assignCategoryColors();
@@ -134,10 +139,19 @@ function renderKpis(d) {
     ["Expenses", s.count.toLocaleString(), `${s.low_confidence} low-confidence`],
   ];
   const owed = Object.entries(bal).sort((a, b) => b[1] - a[1]);
+  const check = d.totals_check;
+  const checkNote = { match: "✓ matches the file's total row", no_file_total: "computed from the rows",
+    mismatch: "⚠ differs from the file's total row (computed value used)" }[check.status];
   if (owed.length === 2 && Math.abs(owed[0][1]) > 0.005) {
-    tiles.push(["Current balance", fmt(owed[0][1]), `${owed[1][0]} owes ${owed[0][0]}`]);
+    tiles.push(["Current balance", fmt(owed[0][1]), `${owed[1][0]} owes ${owed[0][0]} · ${checkNote}`]);
   } else {
-    tiles.push(["Current balance", owed.map(([p, v]) => `${p}: ${fmt(v)}`).join(" · ") || "—", "settled up"]);
+    tiles.push(["Current balance", owed.map(([p, v]) => `${p}: ${fmt(v)}`).join(" · ") || "—", `settled up · ${checkNote}`]);
+  }
+  if (check.status === "mismatch" && !state.mismatchNotified) {
+    state.mismatchNotified = true;
+    const fileVals = Object.entries(check.file).map(([p, v]) => `${p} ${fmt(v)}`).join(", ");
+    notify(`The file's "Total balance" row (${fileVals}) doesn't match the expense rows. ` +
+      "The app uses the balances it computes from the rows; some rows may be missing or edited.", "warning");
   }
   $("#kpis").replaceChildren(...tiles.map(([label, value, sub]) => {
     const col = el("div", { class: "col-6 col-lg-3" }), k = el("div", { class: "kpi" });

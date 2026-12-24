@@ -103,7 +103,7 @@ Date,Description,Category,Cost,Currency,YB,KB
 | `Cost` | full amount of the expense |
 | `Currency` | currency code (e.g. ILS) |
 | `<participant>` columns (`YB`, `KB`, …) | that person's **net** for the row = *paid share − owed share*. Positive: they paid and are owed money. Values in a row sum to 0 |
-| `Total balance` row | the final per-person balance (sum of each participant column); dropped on load |
+| `Total balance` row | Splitwise's final per-person balance. The app doesn't rely on it: every total is computed from the expense rows. The row (or any row without a cost) is dropped on load, and its values are only compared with the computed balances (the balance tile shows ✓ match, ⚠ differs, or "computed from the rows" when the file has none) |
 
 Examples with cost 100: `YB=50, KB=-50` means YB paid, split equally. `YB=100, KB=-100` means
 YB paid, all of it for KB. `0, 0` means the split doesn't show who paid (*Paid by* = Unknown).
@@ -126,8 +126,8 @@ YB paid, all of it for KB. `0, 0` means the split doesn't show who paid (*Paid b
 * **Participant share** of an expense (the "*X's share*" perspective): with *Paid by* = P,
   `share = −net` for everyone else and `cost − net` for P. When the payer is unknown and every
   net is 0, the cost is split evenly.
-* **Balance over time**: cumulative sum of each participant column. The final value equals the
-  Splitwise `Total balance` row.
+* **Balance over time**: cumulative sum of each participant column, computed from the rows.
+  If the file has a `Total balance` row, the app only cross-checks against it.
 
 ## Project layout
 
