@@ -93,3 +93,15 @@ UX refinement: please also make the messages that appear in the top of the web p
 ## claude_0009_2026.12.24.11.05.00
 Top-of-page messages now stay 15 seconds (was 8), set by MESSAGE_SECONDS in static/app.js. The countdown pauses while the mouse is over a message and restarts in full when the mouse leaves; the × closes it immediately.
 
+## prompt_0010_2026.12.24.11.20.00
+does the address specified in the README.md " http://127.0.0.1:5000." discloses my private ip? or private info i whould not disclose?
+
+## claude_0010_2026.12.24.11.25.00
+No. 127.0.0.1 is the loopback address ("this computer"), identical on every machine; 5000 is Flask's default port. The app listens only on 127.0.0.1, so other devices can't reach it. Scan of tracked files found no IP, email or account details, but found real data in examples: README.md and the data_loader.py docstring show the real first export row and the real total balance, with the participants' initials. Offered to replace them with made-up values. No changes made.
+
+## prompt_0011_2026.12.24.11.30.00
+yes please, thank you
+
+## claude_0011_2026.12.24.11.35.00
+Replaced the real data examples in README.md (Data structure section) and the data_loader.py docstring with made-up ones: participants Alice/Bob, items Supermarket/Fuel, total balance -50.00/50.00 (consistent with the example rows). README participant examples now use Alice/Bob too. Re-scanned tracked files: the real balance and first row no longer appear.
+

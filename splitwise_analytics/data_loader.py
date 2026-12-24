@@ -4,10 +4,10 @@ Splitwise CSV export layout::
 
     Date,Description,Category,Cost,Currency,<Participant1>,<Participant2>,...
     <blank line>
-    2024-06-19,dudu,General,45.00,ILS,22.50,-22.50
-    ...
+    2025-01-05,Supermarket,General,100.00,ILS,50.00,-50.00
+    2025-01-07,Fuel,General,200.00,ILS,-100.00,100.00
     <blank line>
-    2026-12-21,Total balance, , ,ILS,-2776.07,2776.07
+    2025-01-31,Total balance, , ,ILS,-50.00,50.00
 
 Each participant column holds that person's *net* for the row:
 ``paid share - owed share``. A positive value means the person paid and is owed

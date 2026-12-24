@@ -1,5 +1,6 @@
 # SplitwiseAnalytics
-SplitwiseAnalytics application receives Splitwise app collaborative expencses file and displays analytics of the data for personal financial management.
+SplitwiseAnalytics application receives Splitwise app collaborative expenses file and displays analytics of the data for personal financial management. Importantly, it enables the user to automatically classify items with AI categorizer (API key required). 
+
 
 ## How to run
 
@@ -87,12 +88,12 @@ is never sent twice, and items you categorized yourself are never sent.
 ### Splitwise export (input)
 
 ```
-Date,Description,Category,Cost,Currency,YB,KB
+Date,Description,Category,Cost,Currency,Alice,Bob
 <blank line>
-2024-06-19,dudu,General,45.00,ILS,22.50,-22.50
-...
+2025-01-05,Supermarket,General,100.00,ILS,50.00,-50.00
+2025-01-07,Fuel,General,200.00,ILS,-100.00,100.00
 <blank line>
-2026-12-21,Total balance, , ,ILS,-2776.07,2776.07
+2025-01-31,Total balance, , ,ILS,-50.00,50.00
 ```
 
 | Field | Meaning |
@@ -102,11 +103,11 @@ Date,Description,Category,Cost,Currency,YB,KB
 | `Category` | Splitwise category; mostly `General`, so it is ignored, except `Payment` (settle-up rows) |
 | `Cost` | full amount of the expense |
 | `Currency` | currency code (e.g. ILS) |
-| `<participant>` columns (`YB`, `KB`, …) | that person's **net** for the row = *paid share − owed share*. Positive: they paid and are owed money. Values in a row sum to 0 |
+| `<participant>` columns (`Alice`, `Bob`, …) | that person's **net** for the row = *paid share − owed share*. Positive: they paid and are owed money. Values in a row sum to 0 |
 | `Total balance` row | Splitwise's final per-person balance. The app doesn't rely on it: every total is computed from the expense rows. The row (or any row without a cost) is dropped on load, and its values are only compared with the computed balances (the balance tile shows ✓ match, ⚠ differs, or "computed from the rows" when the file has none) |
 
-Examples with cost 100: `YB=50, KB=-50` means YB paid, split equally. `YB=100, KB=-100` means
-YB paid, all of it for KB. `0, 0` means the split doesn't show who paid (*Paid by* = Unknown).
+Examples with cost 100: `Alice=50, Bob=-50` means Alice paid, split equally. `Alice=100, Bob=-100`
+means Alice paid, all of it for Bob. `0, 0` means the split doesn't show who paid (*Paid by* = Unknown).
 
 ### Fields added by SplitwiseAnalytics (output)
 
