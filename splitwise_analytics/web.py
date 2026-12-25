@@ -219,6 +219,7 @@ def create_app(output_dir: Path | None = None, sample_file: Path | None = None,
     root = Path(__file__).resolve().parent
     app = Flask(__name__, template_folder=str(root / "templates"), static_folder=str(root / "static"))
     app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+    app.json.sort_keys = False  # keep category order: it decides each category's fixed chart color
     state = AppState(Path(output_dir or config.OUTPUT_DIR), Path(sample_file or config.SAMPLE_DATA_FILE),
                      ai_client_factory, ai_ask)
     state.load_sample()

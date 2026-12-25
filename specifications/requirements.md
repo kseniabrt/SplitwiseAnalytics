@@ -7,6 +7,7 @@ App should be able to be ran by running 'python app.py' from SplitwiseAnalytics 
 
 ## UI
 UI should be nice, dark mode, can use bootstrap for instance. It will be refined during versions to be user freindly and convinent.  
+- Brand colors: background #04061a, text #f2dedc (15.54:1). Charts use the colorblind-safe ColorBrewer PuOr 8 palette; categories added beyond 8 reuse the colors with hatch patterns. Low-confidence table rows use #542788 (text on it 8.0:1) with an orange left edge. Labels: confidence high = green, low = red; source "you" = green, "rules" = neutral, "AI" = #fdb863 with the AI stars icon, "none" = red. Gold #fdb863 marks everything AI-related: the "AI categorize" button, the AI source labels, and the count beside the "Review categories" tab.
 - Messages at the top of the page stay at least 15 seconds (paused while hovered) and can be closed with ×.
 
 ## README.md requirements
@@ -94,4 +95,5 @@ input data fields (whithout the app modifications): Date,Description,Category,Co
 - 2026-12-21: Added Google Gemini (free tier, google-genai SDK, model gemini-helium, key GEMINI_API_KEY) as a second AI provider selectable in the AI dialog. Same prompt, JSON schema and names-only privacy rule; 429 retries with backoff. Note: free-tier content may be used by Google to improve its products (shown in the dialog).
 - 2026-12-21: AI keys are entered per session in the AI dialog (Option B): kept in memory only, never written to disk/.env/CSV or returned to the browser; forgotten after the run (default on), on 'Forget key', after 30 idle minutes, or when the app stops. .env keys remain an optional, discouraged alternative.
 - 2026-12-21: By default only low-confidence items (unknown + fuzzy typo matches) are sent to the AI; items the keyword rules matched confidently are sent only if the user ticks the opt-in in the AI dialog. On the real export: 355 instead of 595 names.
+- 2026-12-25: Brand colors applied. PuOr 8 is reordered for charts (checked with a color-vision validator: neighbours stay apart), starting with #e08214 and ending with #542788. Each category gets a fixed color from its order in the taxonomy, so colors don't change with filters. Categories 9 and on reuse the colors with patterns (/, x, ., ...). "Other" is gray #5c6075. #542788 has low contrast on the background, so tooltips and the table view give the values.
 - 2026-12-24: Totals are computed only from expense rows; the file's total row (if any) is a cross-check shown on the balance tile, with a warning when it differs.

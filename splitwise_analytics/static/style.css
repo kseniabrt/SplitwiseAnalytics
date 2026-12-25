@@ -1,32 +1,106 @@
+/* ------------------------------------------------------------------ brand theme
+   Background #04061a + text #f2dedc (15.5:1, WCAG AAA). Derived tokens were
+   contrast-checked: text on surface 14.8:1, secondary text 7.2:1, accent 9.2:1.
+   Chart colors live in static/app.js (SERIES). */
 :root {
-  --surface-0: #121212;
-  --surface-1: #191919;   /* chart surface (palette validated against it) */
-  --text-primary: #efefef;
-  --text-secondary: #9c9c9c;
-  --grid: #2c2c2c;
-  --low: rgba(242, 166, 0, 0.08);
+  --brand-bg: #04061a;
+  --surface-1: #0a0d26;        /* cards, charts, tables (chart palette validated on it) */
+  --surface-2: #0f1335;        /* table headers, hover */
+  --surface-3: #161b44;        /* selection / active list items */
+  --text-primary: #f2dedc;
+  --text-secondary: #a99ea6;
+  --border: #1f2447;
+  --grid: #1c2142;
+  --accent: #b2abd2;           /* buttons, links (dark text on it) */
+  --accent-hover: #c9c3e3;
+  --ai: #fdb863;               /* gold: AI button, AI labels, review count (dark text on it 11.7:1) */
+  --ai-hover: #fec98a;
+  --low: #542788;           /* low-confidence rows: text on it 8.0:1 */
+  --low-hover: #61309a;
+  --low-edge: #e08214;
 }
-body { background: var(--surface-0); color: var(--text-primary); }
-.app-nav { background: var(--surface-1); }
-.card { background: var(--surface-1); border-color: #2a2a2a; }
-.card-header { background: transparent; border-bottom-color: #2a2a2a; font-weight: 600;
+
+/* Bootstrap dark theme -> brand */
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--brand-bg);
+  --bs-body-bg-rgb: 4, 6, 26;
+  --bs-body-color: var(--text-primary);
+  --bs-body-color-rgb: 242, 222, 220;
+  --bs-emphasis-color: #fff4f2;
+  --bs-secondary-color: var(--text-secondary);
+  --bs-secondary-rgb: 169, 158, 166;
+  --bs-secondary-bg: var(--surface-1);
+  --bs-tertiary-bg: var(--surface-1);
+  --bs-border-color: var(--border);
+  --bs-link-color: var(--accent);
+  --bs-link-color-rgb: 178, 171, 210;
+  --bs-link-hover-color: var(--accent-hover);
+  --bs-link-hover-color-rgb: 201, 195, 227;
+  --bs-primary-rgb: 178, 171, 210;
+  --bs-heading-color: var(--text-primary);
+}
+.btn-primary {
+  --bs-btn-color: var(--brand-bg); --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: var(--brand-bg); --bs-btn-hover-bg: var(--accent-hover); --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-color: var(--brand-bg); --bs-btn-active-bg: var(--accent-hover); --bs-btn-active-border-color: var(--accent-hover);
+  --bs-btn-disabled-color: var(--brand-bg); --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent);
+}
+.btn-outline-light { --bs-btn-color: var(--text-primary); --bs-btn-border-color: var(--text-secondary);
+  --bs-btn-hover-bg: var(--text-primary); --bs-btn-hover-color: var(--brand-bg); }
+.form-control, .form-select { background-color: var(--brand-bg); }
+.modal-content, .dropdown-menu { background-color: var(--surface-1); }
+.progress { background-color: var(--surface-2); }
+.btn-ai {
+  --bs-btn-color: var(--brand-bg); --bs-btn-bg: var(--ai); --bs-btn-border-color: var(--ai);
+  --bs-btn-hover-color: var(--brand-bg); --bs-btn-hover-bg: var(--ai-hover); --bs-btn-hover-border-color: var(--ai-hover);
+  --bs-btn-active-color: var(--brand-bg); --bs-btn-active-bg: var(--ai-hover); --bs-btn-active-border-color: var(--ai-hover);
+  --bs-btn-disabled-color: var(--brand-bg); --bs-btn-disabled-bg: var(--ai); --bs-btn-disabled-border-color: var(--ai);
+}
+.progress-bar { background-color: var(--accent); }
+
+/* ------------------------------------------------------------------ layout */
+body { background: var(--brand-bg); color: var(--text-primary); }
+.app-nav { background: var(--surface-1); border-color: var(--border) !important; }
+.card { background: var(--surface-1); border-color: var(--border); }
+.card-header { background: transparent; border-bottom-color: var(--border); font-weight: 600;
   display: flex; align-items: center; justify-content: space-between; }
 .chart-card .card-body { min-height: 340px; padding: .5rem; }
 .chart-card .plot { height: 340px; }
 .chart-card table { font-size: .8rem; }
+.chart-card .table { --bs-table-bg: transparent; --bs-table-striped-bg: var(--surface-2);
+  --bs-table-color: var(--text-primary); --bs-table-striped-color: var(--text-primary); --bs-table-border-color: var(--border); }
 .table-toggle { font-size: .75rem; }
-.kpi { background: var(--surface-1); border: 1px solid #2a2a2a; border-radius: .5rem; padding: .75rem 1rem; height: 100%; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: .5rem; padding: .75rem 1rem; height: 100%; }
 .kpi .label { color: var(--text-secondary); font-size: .8rem; }
 .kpi .value { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kpi .sub { color: var(--text-secondary); font-size: .75rem; }
 
+/* ------------------------------------------------------------------ tables (Tabulator midnight -> brand) */
 /* Hebrew + English: every cell picks its own direction */
 .tabulator .tabulator-cell, .ai-list li, [dir="auto"] { unicode-bidi: plaintext; }
-.tabulator { font-size: .85rem; border-radius: .4rem; }
-.tabulator-row.low-conf { background: var(--low) !important; box-shadow: inset 3px 0 0 #d28e05; }
-.low-swatch { display: inline-block; width: .9em; height: .9em; background: rgba(242,166,0,.35);
+.tabulator { font-size: .85rem; border-radius: .4rem; background-color: var(--surface-1); border-color: var(--border); color: var(--text-primary); }
+.tabulator .tabulator-tableholder { background-color: var(--surface-1); }
+.tabulator .tabulator-header, .tabulator .tabulator-header .tabulator-col {
+  background-color: var(--surface-2); color: var(--text-primary); border-color: var(--border); }
+.tabulator .tabulator-header .tabulator-col input, .tabulator .tabulator-header .tabulator-col select {
+  background-color: var(--brand-bg); color: var(--text-primary); border: 1px solid var(--border); }
+.tabulator-row { background-color: var(--surface-1); color: var(--text-primary); border-bottom-color: var(--border); }
+.tabulator-row.tabulator-row-even { background-color: #0d1030; }
+.tabulator-row .tabulator-cell { border-right-color: var(--border); }
+.tabulator-row.tabulator-selectable:hover { background-color: var(--surface-3); }
+.tabulator-row.tabulator-group { background-color: var(--surface-2); color: var(--text-primary); border-color: var(--border); }
+.tabulator-edit-list { background-color: var(--surface-1); color: var(--text-primary); border-color: var(--border); }
+.tabulator-edit-list .tabulator-edit-list-item:hover,
+.tabulator-edit-list .tabulator-edit-list-item.active { background-color: var(--surface-3); color: var(--text-primary); }
+.tabulator-row.low-conf { background: var(--low) !important; box-shadow: inset 3px 0 0 var(--low-edge); }
+.tabulator-row.low-conf.tabulator-selectable:hover { background: var(--low-hover) !important; }
+.tabulator-row.low-conf .tabulator-cell { border-right-color: rgba(242, 222, 220, .12); }
+.low-swatch { display: inline-block; width: .9em; height: .9em; background: var(--low); box-shadow: inset 2px 0 0 var(--low-edge);
   border-radius: 2px; vertical-align: middle; }
 .badge-src { font-size: .7rem; font-weight: 500; }
+.badge-ai { background-color: var(--ai); color: var(--brand-bg); }
+
+/* ------------------------------------------------------------------ AI dialog */
 .ai-list { max-height: 40vh; overflow-y: auto; display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; padding: 0; }
-.ai-list li { background: #262626; border: 1px solid #333; border-radius: .3rem; padding: .05rem .45rem; }
+.ai-list li { background: var(--surface-2); border: 1px solid var(--border); border-radius: .3rem; padding: .05rem .45rem; }
 #catDropdown .form-check { white-space: nowrap; }

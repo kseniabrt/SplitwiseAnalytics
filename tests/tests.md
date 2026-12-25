@@ -12,7 +12,7 @@ python -m pytest tests/test_web.py -k ai          # a subset
 The tests make no network calls. The Claude and Gemini APIs are replaced by fakes (`FakeAsk` in
 `conftest.py`, fake clients in `test_categorizer.py` / `test_gemini.py`), and every test writes to a temporary `output/` folder.
 
-## Coverage (latest run: 123 tests, 99% line coverage)
+## Coverage (latest run: 124 tests, 99% line coverage)
 
 | Module | Coverage | Not covered |
 |---|---|---|
@@ -31,6 +31,6 @@ The tests make no network calls. The Claude and Gemini APIs are replaced by fake
 | `test_gemini.py` | Gemini provider | request contains only descriptions; system prompt + JSON schema config; 429 retry with backoff then success; rate limit exhausted; bad key / server errors; empty answer; key detection; provider list, privacy note, default-provider choice |
 | `test_session_keys.py` | Session API keys | set/get/forget; expiry after idle time (use extends it, checking doesn't); key validation; key passed to the AI client; key never echoed in responses and never found in any file on disk (incl. download); forget-after-run; error messages scrubbed of the key; forget all |
 | `test_analytics.py` | Charts' numbers | participant shares (even, full, unknown, user-set payer) sum to cost; payments excluded; perspectives; month/category filters using affiliated month; monthly gaps filled; category totals/shares; hierarchy; top items; payer series; balances computed from rows; totals check (match / mismatch / no footer); a wrong footer doesn't change the computed totals; empty filters |
-| `test_web.py` | Flask API | page and data endpoints; upload (valid, invalid, non-CSV, missing); sample reload; edits (same-description propagation, single-row, sub-category kept valid, new category added, month/payer, validation errors); confirm; add category; dashboard filters; totals check reported (and a wrong footer ignored); edits reflected in charts; AI preview (both providers)/start/status, only low-confidence items sent by default, opt-in to also send confident rule matches, start with Gemini, unknown provider rejected, cached answers not resent, user items skipped, error reporting, concurrent start; download saved to `output/` and re-uploaded |
+| `test_web.py` | Flask API | page and data endpoints; upload (valid, invalid, non-CSV, missing); sample reload; edits (same-description propagation, single-row, sub-category kept valid, new category added, month/payer, validation errors); confirm; add category; dashboard filters; totals check reported (and a wrong footer ignored); edits reflected in charts; AI preview (both providers)/start/status, only low-confidence items sent by default, opt-in to also send confident rule matches, start with Gemini, unknown provider rejected, cached answers not resent, user items skipped, error reporting, concurrent start; download saved to `output/` and re-uploaded; category order kept in the API (it decides chart colors) |
 | `test_app_entry.py` | Entry point | `.env` loading (quotes, `export`, comments, never overrides existing variables); `app.py` builds the Flask app |
 | `test_sample_data.py` | Sample data | bundled sample loads, all costs 100, rows balanced; totals identical with the footer removed; generator script |

@@ -117,3 +117,27 @@ yes lets remove the redundant
 ## claude_0013_2026.12.24.12.00.00
 Deleted `.env.example`. README: removed its mention; the settings section now says settings can be environment variables or `NAME=value` lines in an optional, git-ignored `.env` file. The app's optional `.env` support is unchanged.
 
+
+## prompt_0014_2026.12.25.10.00.00
+I would like to change the brand colors of the app: 1. Background - #04061a, Text - #f2dedc, Contrast Ratio 15.54:1, Passes WCAG AA and WCAG AAA 2. Graphs - colorblind safe: ['#b35806','#e08214','#fdb863','#fee0b6','#d8daeb','#b2abd2','#8073ac','#542788'] https://colorbrewer2.org/?type=diverging&scheme=PuOr&n=8 need to add extra colorblind colors for user future additions of categories
+
+## claude_0014_2026.12.25.10.30.00
+Applied the brand colors. style.css: background and text as given, plus derived panel, border, secondary-text and accent (#b2abd2) colors, with Bootstrap and Tabulator overrides. Charts: the PuOr colors are reordered so that neighbouring categories stay distinguishable (the given order puts #d8daeb next to #fee0b6, which a validator found too close). Each category keeps a fixed color from its order in the taxonomy (the API now keeps that order). Instead of new hues, categories after the first 8 reuse the colors with hatch patterns, which stay colorblind-safe; "Other" is gray. Known limit: #542788 has low contrast on the dark background, so tooltips and the Table view give the values. README has a new "Colors and theme" section; tests at 124 passed.
+
+## prompt_0015_2026.12.25.11.00.00
+lets make the tables rows that has low confidence be colored with #542788 color, instead of the grey. it has a good contrast with the text color, and a somewhat bad contrast with the background but lets see how it looks
+
+## claude_0015_2026.12.25.11.10.00
+Low-confidence rows in the Review and Transactions tables now have a solid #542788 background (the earlier highlight was 10% orange, which looked gray-brown on navy). Text on it is 8.0:1 (AA, nearly AAA); against the page background it is 1.9:1, so the row reads as a clear purple band. Kept the orange left edge (3.6:1 against the purple) as a second cue, added a slightly lighter hover (#61309a) and softer cell dividers, and changed the legend swatch to match. CSS only.
+
+## prompt_0016_2026.12.25.11.20.00
+lets also edit the colors of the confidence and source labels colors such that "high" will be green, "low" will be red, rules stays like now, "you" is also green like it is now, and AI will appear in #fdb863 color and with the stars symbol of the AI (like in "AI categorize" label), "none" also can stay red
+
+## claude_0016_2026.12.25.11.25.00
+Updated the label colors in the Review and Transactions tables: confidence "high" green and "low" red (Bootstrap success/danger, white text 4.5:1); source "you" green, "rules" unchanged, "none" red, "AI" now #fdb863 with dark text (11.7:1) and the same stars icon as the "AI categorize" button. Checked in a screenshot, including the red "low" label on the purple low-confidence rows.
+
+## prompt_0017_2026.12.25.11.35.00
+"AI categorize" also should be in the gold #fdb863 color matching the table, as well as the number in the label beside the "Review categories" tab
+
+## claude_0017_2026.12.25.11.40.00
+The "AI categorize" button and the count beside the "Review categories" tab are now gold #fdb863 with dark text (11.7:1), matching the AI labels in the tables. Gold is now one CSS token (--ai) used by all three, with a lighter hover (#fec98a). Other primary buttons (e.g. in dialogs) keep the light-purple accent.

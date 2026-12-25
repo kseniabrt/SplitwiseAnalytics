@@ -217,3 +217,12 @@ def test_dashboard_reports_totals_check(client, csv_bytes):
     d = client.get("/api/dashboard").get_json()
     assert d["totals_check"]["status"] == "mismatch"
     assert d["balances"]["final"] == {"YB": 1950.0, "KB": -1950.0}   # computed, not the file's row
+
+
+def test_taxonomy_order_is_preserved(client):
+    """Chart colors follow category order, so the API must not sort categories alphabetically."""
+    from splitwise_analytics import config
+    names = list(client.get("/api/data").get_json()["taxonomy"])
+    assert names[:len(config.DEFAULT_CATEGORIES)] == list(config.DEFAULT_CATEGORIES)
+    client.post("/api/categories", json={"main": "Aardvark"})
+    assert list(client.get("/api/data").get_json()["taxonomy"])[-1] == "Aardvark"   # new ones go last

@@ -84,6 +84,21 @@ is never sent twice, and items you categorized yourself are never sent.
 * **Download**: the enriched dataset as CSV (UTF-8 with BOM so Excel shows Hebrew), also saved
   to `output/`. You can upload it again later to continue where you left off.
 
+### Colors and theme
+
+* Background `#04061a`, text `#f2dedc` (contrast 15.5:1, WCAG AAA). The other theme colors
+  (panels, borders, secondary text, the light-purple accent) are derived from these and are
+  defined once at the top of `splitwise_analytics/static/style.css`.
+* Charts use the colorblind-safe ColorBrewer **PuOr** palette (8 colors), in an order chosen with a
+  color-vision check so that neighbouring categories stay distinguishable. They are defined in
+  `SERIES` at the top of `splitwise_analytics/static/app.js`.
+* Each category keeps the same color in every chart and whatever the filters are. The color is
+  set by the category's position in the **Categories** tab: the first 8 categories get the 8
+  colors. Categories you add later reuse the colors with a stripe or dot pattern (`PATTERNS`),
+  so they stay distinguishable, including for colorblind readers. *Other* is always gray.
+* The darkest purple (`#542788`) has low contrast on the dark background. Hover tooltips and the
+  **Table** toggle on each chart give the exact values.
+
 ## Data structure
 
 ### Splitwise export (input)

@@ -1,14 +1,18 @@
 /* SplitwiseAnalytics front-end: dashboard (Plotly), editable tables (Tabulator). */
 "use strict";
 
-// Categorical palette (dark steps, validated on #191919), assigned in fixed order.
-const SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
-const OTHER_COLOR = "#6b6b6b";
-const MAX_CATEGORY_SERIES = 6;      // top-6 categories get a hue, the rest fold into "Other"
-const PARTICIPANT_SLOTS = [6, 7];   // violet, red - kept apart from category hues
-const SURFACE = "#191919", TEXT = "#efefef", TEXT2 = "#9c9c9c", GRID = "#2c2c2c";
+// Brand chart palette: ColorBrewer PuOr (8, colorblind safe), in a slot ORDER chosen so
+// neighbouring slots stay distinct on the dark surface (worst neighbours: dE 19.7 normal vision,
+// 18.5 protan/deutan; validated with the dataviz palette checker). Change colors here only.
+const SERIES = ["#e08214", "#fee0b6", "#b2abd2", "#b35806", "#fdb863", "#8073ac", "#d8daeb", "#542788"];
+// More categories than colors: reuse the colors with a hatch pattern (slot 9 = color 1 + "/", ...),
+// so every category stays distinguishable without inventing new, less colorblind-safe hues.
+const PATTERNS = ["/", "x", ".", "\\", "+", "-", "|"];
+const OTHER_COLOR = "#5c6075";                      // recessive gray for "Other"
+const PARTICIPANT_COLORS = ["#e08214", "#b2abd2", "#fee0b6", "#8073ac"];  // opposite poles first
+const SURFACE = "#0a0d26", TEXT = "#f2dedc", TEXT2 = "#a99ea6", GRID = "#1c2142";
 
-const state = { rows: [], participants: [], taxonomy: {}, currency: "ILS", catColor: {}, tables: {} };
+const state = { rows: [], participants: [], taxonomy: {}, currency: "ILS", catSlot: {}, tables: {} };
 
 // ------------------------------------------------------------------ helpers
 const $ = (s) => document.querySelector(s);
@@ -44,21 +48,27 @@ function notify(msg, kind = "danger") {
   start();
 }
 
-// Colour follows the entity: assigned from whole-dataset totals, so filters never repaint.
+// Colour follows the entity: each category keeps a fixed slot from its position in the
+// category list (built-in categories first, then ones you add), so data, filters and new
+// categories never repaint existing ones.
 function assignCategoryColors() {
-  const totals = {};
-  state.rows.filter((r) => !r.IsPayment).forEach((r) => {
-    totals[r.MainCategory] = (totals[r.MainCategory] || 0) + r.Cost;
-  });
-  const order = Object.keys(totals).filter((c) => c !== "Other").sort((a, b) => totals[b] - totals[a]);
-  state.catColor = {};
-  order.forEach((c, i) => { state.catColor[c] = i < MAX_CATEGORY_SERIES ? SERIES[i] : null; });
+  const listed = Object.keys(state.taxonomy).filter((c) => c !== "Other");
+  const extra = [...new Set(state.rows.map((r) => r.MainCategory))]
+    .filter((c) => c && c !== "Other" && !listed.includes(c)).sort();
+  state.catSlot = {};
+  [...listed, ...extra].forEach((c, i) => { state.catSlot[c] = i; });
 }
-const catColor = (c) => state.catColor[c] || OTHER_COLOR;
-const foldCat = (c) => (state.catColor[c] ? c : "Other");
+const catStyle = (c) => {
+  const i = state.catSlot[c];
+  if (i === undefined) return { color: OTHER_COLOR, pattern: "" };
+  return { color: SERIES[i % SERIES.length],
+           pattern: i < SERIES.length ? "" : PATTERNS[(Math.floor(i / SERIES.length) - 1) % PATTERNS.length] };
+};
+const catColor = (c) => catStyle(c).color;
+const catOrder = (a, b) => (state.catSlot[a] ?? 1e9) - (state.catSlot[b] ?? 1e9);
 const participantColor = (p) => {
   const i = state.participants.indexOf(p);
-  return i >= 0 && i < PARTICIPANT_SLOTS.length ? SERIES[PARTICIPANT_SLOTS[i]] : OTHER_COLOR;
+  return i >= 0 && i < PARTICIPANT_COLORS.length ? PARTICIPANT_COLORS[i] : OTHER_COLOR;
 };
 
 // ------------------------------------------------------------------ data loading
@@ -165,24 +175,26 @@ const baseLayout = (extra = {}) => ({
   paper_bgcolor: SURFACE, plot_bgcolor: SURFACE, font: { color: TEXT, size: 12 },
   margin: { l: 60, r: 16, t: 10, b: 40 }, bargap: 0.25,
   xaxis: { gridcolor: GRID, linecolor: GRID, tickfont: { color: TEXT2 }, ...(extra.xaxis || {}) },
-  yaxis: { gridcolor: GRID, linecolor: GRID, tickfont: { color: TEXT2 }, zerolinecolor: "#444", ...(extra.yaxis || {}) },
+  yaxis: { gridcolor: GRID, linecolor: GRID, tickfont: { color: TEXT2 }, zerolinecolor: "#2a3060", ...(extra.yaxis || {}) },
   legend: { orientation: "h", y: 1.12, font: { color: TEXT2 }, traceorder: "normal" },
-  hoverlabel: { bgcolor: "#262626", bordercolor: "#444", font: { color: TEXT } },
+  hoverlabel: { bgcolor: "#0f1335", bordercolor: "#2a3060", font: { color: TEXT } },
   ...Object.fromEntries(Object.entries(extra).filter(([k]) => !["xaxis", "yaxis"].includes(k))),
 });
-const barMarker = (color) => ({ color, line: { color: SURFACE, width: 2 } }); // 2px surface gap
+// 2px surface gap between fills; optional hatch pattern(s) for categories beyond the 8 colors.
+const barMarker = (color, pattern = "") => ({
+  color, line: { color: SURFACE, width: 2 },
+  pattern: { shape: pattern, fillmode: "overlay", fgcolor: SURFACE, size: 7, solidity: 0.35 },
+});
+const catMarker = (cats) => barMarker(cats.map(catColor), cats.map((c) => catStyle(c).pattern));
 
 function monthlyChart(m) {
-  // fold categories beyond the top hues into "Other"
-  const folded = {};
-  m.series.forEach((s) => {
-    const k = foldCat(s.name);
-    folded[k] = folded[k] ? folded[k].map((v, i) => v + s.values[i]) : [...s.values];
-  });
-  const names = Object.keys(folded).sort((a, b) => (a === "Other") - (b === "Other"));
+  // every category is its own series (color, or color + pattern); stacked in slot order so
+  // neighbouring segments are the validated neighbouring colors; "Other" on top
+  const folded = Object.fromEntries(m.series.map((s) => [s.name, s.values]));
+  const names = Object.keys(folded).sort(catOrder);
   return {
     data: names.map((n) => ({
-      type: "bar", name: n, x: m.months, y: folded[n], marker: barMarker(catColor(n)),
+      type: "bar", name: n, x: m.months, y: folded[n], marker: barMarker(catColor(n), catStyle(n).pattern),
       hovertemplate: `<b>%{y:,.0f}</b> ${n}<br>%{x}<extra></extra>`,
     })),
     layout: baseLayout({ barmode: "stack", yaxis: { title: { text: state.currency, font: { color: TEXT2 } } } }),
@@ -197,7 +209,7 @@ function categoriesChart(cats) {
   const c = [...cats].reverse();
   return {
     data: [{ type: "bar", orientation: "h", y: c.map((x) => x.category), x: c.map((x) => x.amount),
-      marker: barMarker(c.map((x) => catColor(x.category))),
+      marker: catMarker(c.map((x) => x.category)),
       text: c.map((x) => `${fmt(x.amount)} · ${(x.share * 100).toFixed(0)}%`), textposition: "outside",
       textfont: { color: TEXT2 }, cliponaxis: false,
       hovertemplate: "<b>%{x:,.0f}</b><br>%{y}<extra></extra>" }],
@@ -237,7 +249,7 @@ function itemsChart(items) {
   const it = [...items].reverse();
   return {
     data: [{ type: "bar", orientation: "h", y: it.map((x) => x.item), x: it.map((x) => x.amount),
-      marker: barMarker(it.map((x) => catColor(x.category))), customdata: it.map((x) => [x.category, x.count]),
+      marker: catMarker(it.map((x) => x.category)), customdata: it.map((x) => [x.category, x.count]),
       hovertemplate: "<b>%{x:,.0f}</b><br>%{y} · %{customdata[0]}<br>%{customdata[1]} purchases<extra></extra>" }],
     layout: baseLayout({ margin: { l: 130, r: 16, t: 10, b: 30 }, showlegend: false }),
     table: { cols: ["Item", "Category", "Amount", "Count"], rows: items.map((x) => [x.item, x.category, fmt(x.amount), x.count]) },
@@ -279,7 +291,7 @@ function renderChart(key, spec) {
   if (empty) { body.appendChild(el("p", { class: "text-secondary p-3" }, "No data for the selected filters.")); return; }
   if (asTable) {
     const wrap = el("div", { class: "table-responsive", style: "max-height:340px" });
-    const t = el("table", { class: "table table-sm table-dark table-striped mb-0" });
+    const t = el("table", { class: "table table-sm table-striped mb-0" });
     const thead = el("thead"), tr = el("tr");
     spec.table.cols.forEach((c) => tr.appendChild(el("th", {}, c)));
     thead.appendChild(tr);
@@ -298,12 +310,12 @@ function renderChart(key, spec) {
 const subOptions = (main) => (state.taxonomy[main] || [""]).filter((s) => s !== "");
 const confFormatter = (cell) => {
   const v = cell.getValue();
-  return v === "low" ? '<span class="badge text-bg-warning">low</span>' : '<span class="badge text-bg-secondary">high</span>';
+  return v === "low" ? '<span class="badge text-bg-danger">low</span>' : '<span class="badge text-bg-success">high</span>';
 };
 const srcFormatter = (cell) => {
   const v = cell.getValue();
-  const cls = { user: "text-bg-success", ai: "text-bg-primary", rules: "text-bg-dark border", none: "text-bg-danger" }[v] || "text-bg-dark";
-  const label = { user: "you", ai: "AI", rules: "rules", none: "none" }[v] || v;
+  const cls = { user: "text-bg-success", ai: "badge-ai", rules: "text-bg-dark border", none: "text-bg-danger" }[v] || "text-bg-dark";
+  const label = { user: "you", ai: '<i class="bi bi-stars"></i> AI', rules: "rules", none: "none" }[v] || v;
   return `<span class="badge badge-src ${cls}">${label}</span>`;
 };
 const moneyFormatter = (cell) => Number(cell.getValue()).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

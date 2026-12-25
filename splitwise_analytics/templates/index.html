@@ -19,7 +19,7 @@
       <input type="file" id="fileInput" accept=".csv" hidden>
     </label>
     <button class="btn btn-sm btn-outline-light" id="btnSample"><i class="bi bi-database"></i> Sample data</button>
-    <button class="btn btn-sm btn-primary" id="btnAi"><i class="bi bi-stars"></i> AI categorize</button>
+    <button class="btn btn-sm btn-ai" id="btnAi"><i class="bi bi-stars"></i> AI categorize</button>
     <a class="btn btn-sm btn-success" id="btnDownload" href="/api/download"><i class="bi bi-download"></i> Download</a>
   </div>
 </nav>
@@ -37,7 +37,7 @@
   <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDash">Dashboard</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabReview">
-      Review categories <span class="badge text-bg-warning ms-1" id="lowBadge"></span></button></li>
+      Review categories <span class="badge badge-ai ms-1" id="lowBadge"></span></button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRows">Transactions</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCats">Categories</button></li>
   </ul>
