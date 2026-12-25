@@ -79,6 +79,8 @@ is never sent twice, and items you categorized yourself are never sent.
   apply to every matching transaction and are remembered for future files.
 * **Transactions**: all rows. Edit *Affiliated month*, *Paid by* and the categories. A switch
   controls whether category edits apply to all rows with the same description.
+* In both tables, the **Conf.** and **Source** columns have a dropdown filter: *All*, or one
+  label (high / low; you / AI / rules / none).
 * **Categories**: the taxonomy with counts. Add categories and sub-categories (Hebrew is fine).
   You can also type a new category directly in a table cell.
 * **Download**: the enriched dataset as CSV (UTF-8 with BOM so Excel shows Hebrew), also saved

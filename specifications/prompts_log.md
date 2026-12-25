@@ -141,3 +141,9 @@ Updated the label colors in the Review and Transactions tables: confidence "high
 
 ## claude_0017_2026.12.25.11.40.00
 The "AI categorize" button and the count beside the "Review categories" tab are now gold #fdb863 with dark text (11.7:1), matching the AI labels in the tables. Gold is now one CSS token (--ai) used by all three, with a lighter hover (#fec98a). Other primary buttons (e.g. in dialogs) keep the light-purple accent.
+
+## prompt_0018_2026.12.25.11.50.00
+another UX touch: in "Review categories" and "Transactions" tabs the "Conf." and "Source" columns cannot be easily chosen - it should enable to choose each of the labels or "All"
+
+## claude_0018_2026.12.25.12.00.00
+Both tables now have a dropdown filter on "Conf." (All / high / low) and "Source" (All / you / AI / rules / none), with exact matching and "All" to clear (Source had no filter before; Conf. had a blank entry instead of "All"). Columns widened slightly to fit. Checked in headless Chrome: every choice shows only matching rows in both tables and "All" restores them. README "Using the app" mentions the filters.

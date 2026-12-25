@@ -308,6 +308,11 @@ function renderChart(key, spec) {
 
 // ------------------------------------------------------------------ tables
 const subOptions = (main) => (state.taxonomy[main] || [""]).filter((s) => s !== "");
+// header filter: a dropdown with "All" plus one entry per label (exact match on the stored value)
+const choiceFilter = (pairs) => ({
+  headerFilter: "list", headerFilterFunc: "=", headerFilterPlaceholder: "All",
+  headerFilterParams: { values: [{ label: "All", value: "" }, ...pairs.map(([value, label]) => ({ label, value }))] },
+});
 const confFormatter = (cell) => {
   const v = cell.getValue();
   return v === "low" ? '<span class="badge text-bg-danger">low</span>' : '<span class="badge text-bg-success">high</span>';
@@ -328,9 +333,10 @@ function categoryColumns() {
       editorParams: (cell) => ({ values: subOptions(cell.getRow().getData().MainCategory), autocomplete: true,
         freetext: true, allowEmpty: true, listOnEmpty: true }) },
     { title: "Item", field: "Item", editor: "input", headerFilter: "input", width: 150 },
-    { title: "Conf.", field: "Confidence", formatter: confFormatter, width: 70, hozAlign: "center",
-      headerFilter: "list", headerFilterParams: { values: { "": "", low: "low", high: "high" } } },
-    { title: "Source", field: "CategorySource", formatter: srcFormatter, width: 80, hozAlign: "center" },
+    { title: "Conf.", field: "Confidence", formatter: confFormatter, width: 84, hozAlign: "center",
+      ...choiceFilter([["high", "high"], ["low", "low"]]) },
+    { title: "Source", field: "CategorySource", formatter: srcFormatter, width: 90, hozAlign: "center",
+      ...choiceFilter([["user", "you"], ["ai", "AI"], ["rules", "rules"], ["none", "none"]]) },
   ];
 }
 
