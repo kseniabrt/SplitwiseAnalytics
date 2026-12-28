@@ -1,6 +1,10 @@
 # SplitwiseAnalytics
 SplitwiseAnalytics application receives Splitwise app collaborative expenses file and displays analytics of the data for personal financial management. Importantly, it enables the user to automatically classify items with AI categorizer (API key required). 
 
+# Tools
+Build using Claude code (mostly Opus 5.5, Medium effort) within VSCode environment,
+Designs, context, and promps log in SplitwiseAnalytics/specifications. 
+
 
 ## How to run
 
